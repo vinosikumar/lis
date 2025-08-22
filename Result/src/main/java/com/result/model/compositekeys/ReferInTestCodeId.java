@@ -1,0 +1,35 @@
+package com.result.model.compositekeys;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.io.Serializable;
+import java.util.Objects;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Embeddable
+public class ReferInTestCodeId implements Serializable {
+	
+	private static final long serialVersionUID = 1L;
+
+    @Column(name = "OPERATING_FACILITY_ID", length = 2)
+    private String operatingFacilityId;
+
+    @Column(name = "TEST_CODE", length = 10)
+    private String testCode;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ReferInTestCodeId that = (ReferInTestCodeId) o;
+        return Objects.equals(operatingFacilityId, that.operatingFacilityId) &&
+               Objects.equals(testCode, that.testCode);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(operatingFacilityId, testCode);
+    }
+}

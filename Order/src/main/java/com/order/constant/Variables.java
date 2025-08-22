@@ -1,0 +1,67 @@
+package com.order.constant;
+
+public class Variables {
+
+    public static final String VAR_X = "X";
+    public static final String VAR_S = "S";
+    public static final String VAR_N ="N";
+    public static final String VAR_U = "U";
+    public static final String VAR_R = "R";
+    public static final String VAR_I = "I";
+    public static final String VAR_O = "O";
+    public static final String VAR_W = "W";
+    public static final String VAR_H = "H";
+    public static final String VAR_E = "E";
+    public static final String VAR_Z = "Z";
+    public static final String VAR_D = "D";
+    public static final String VAR_L = "L";
+    public static final String VAR_ENC = "ENC";
+    public static final String VAR_ORD = "ORD";
+    public static final String VAR_EXT = "EXT";
+    public static final String VAR_EXR = "EXR";
+    public static final String VAR_NEW = "NEW";
+    public static final String VAR_CAN = "CAN";
+    public static final String VAR_RL = "RL";
+    public static final String VAR_RST = "RST";
+    public static final String VAR_CMP = "CMP";
+    public static final String VAR_XT = "XT";
+    public static final String VAR_P = "P";
+    public static final String VAR_0 = "0";
+    public static final String VAR_OR = "OR";
+    public static final String VAR_UNKNOWN_ERROR = "UNKNOWN_ERROR";
+    public static final String VAR_EPISODE_TYPE = "episodeType";
+    public static final String VAR_EPISODE_NO = "episodeNo";
+    public static final String VAR_TRF_VISIT_NO = "tfrVisitNo";
+    public static final String VAR_PATIENT_ID = "patientId";
+    public static final String VAR_REF_SPECIMEN_NO = "refSpecimenNo";
+    public static final String VAR_FACILITY_ID = "facilityId";
+    public static final String VAR_BTS_UNIT = "BTS_UNIT";
+    public static final String VAR_APPLICATION_VERSION = "4.1";
+    public static final String VAR_BT = "BT";
+    public static final String ER_LB0090 = "LB0090";
+    public static final String VAR_D_UPPERCASE = "D";
+    public static final String VAR_D_LOWERCASE = "d";
+    public static final String VAR_Y = "Y";
+    public static final String FORMAT_ZERO_PADDING = "%0";    public static final String VAR_BD = "BD";
+    public static final String VAR_B = "B";
+    public static final String VAR_C = "C";
+    public static final String VAR_REG = "REG";
+    public static final String VAR_SYS_MESSAGE_ID = "P_SYS_MESSAGE_ID";
+    public static final String VAR_ERROR_TEXT = "P_ERROR_TEXT";
+    public static final String VAR_FOUND_YN = "foundYn";
+    public static final String YES = "Yes";
+    public static final String VAR_BL = "BL|";
+    public static final String VAR_A = "A";
+    public static final String TILT = "~";
+    public static final String VAR_ALERT = "isAlert";
+    public static final String VAR_MESSAGE = "message";
+    public static final String VAR_BDTUNTRS = "BDTUNTRS";
+    public static final String VAR_ORDER_QUESTIONNAIRE = "Order Questionnaire";
+    public static final String VAR_QUESTIONNAIRE = "Questionnaire";
+    public static final String VAR_CLINICAL_COMMENTS = "Clinical Comments :";
+    public static final String VAR_TEST_COMMENTS = "Test Comments :";
+    public static final String VAR_TEST_HEAD = "----------------------------------------" + "\n";
+    public static final String VAR_LOWER_CASE_X = "x";
+    public static final String VAR_LOWER_CASE_XX = "xx";
+
+}

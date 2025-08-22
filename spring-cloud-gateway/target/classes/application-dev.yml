@@ -1,0 +1,3650 @@
+server:
+  port: 8181
+
+spring:
+  application:
+    name: spring-cloud-gateway
+  cloud:
+    gateway:
+      routes:
+        # UserProfile Service Routes
+        - id: userprofile-auth
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/userProfile/login
+            - Path=/api/gateway/userProfile/refreshToken
+            - Path=/api/gateway/userProfile/logout
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/userProfile/login, /api/user/login
+            - RewritePath=/api/gateway/userProfile/refreshToken, /api/user/refreshToken
+            - RewritePath=/api/gateway/userProfile/logout, /api/user/logout
+            - PreserveHostHeader
+
+        - id: userprofile-pin-password
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/pin/change, /api/gateway/password/change
+            - Method=PUT
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/pin/change, /api/security/pin/change
+            - RewritePath=/api/gateway/password/change, /api/security/password/change
+            - PreserveHostHeader
+
+        - id: userprofile-management
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/userProfile/**
+            - Method=POST,GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/userProfile/(?<segment>.*), /api/user/${segment}
+            - PreserveHostHeader
+
+        - id: userprofile-system
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/system/version, /api/gateway/menu-options/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/system/version, /api/system/version
+            - RewritePath=/api/gateway/menu-options/(?<segment>.*), /api/menu-options/${segment}
+            - PreserveHostHeader
+
+        # Facility Service Routes
+        - id: facility-details
+          uri: http://facility:8085
+          predicates:
+            - Path=/api/gateway/facility/{facilityId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/facility/(?<facilityId>.*), /api/facility/${facilityId}
+            - PreserveHostHeader
+
+        # Result Entry Service Routes
+        - id: result-entry-specimen-scan
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/result-BySpecimenNo/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/result-BySpecimenNo/(?<segment>.*), /api/result-entry/result-BySpecimenNo/${segment}
+            - PreserveHostHeader
+
+        - id: result-entry-specimen-scan-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/result-BySpecimenNo/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/result-BySpecimenNo/(?<segment>.*), /api/result-entry/result-BySpecimenNo/${segment}
+            - PreserveHostHeader
+
+        - id: result-list-specimens
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/list-of-specimens
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/list-of-specimens, /api/result-entry/list-of-specimens
+            - PreserveHostHeader
+
+        - id: result-patient-markers
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/patient-markers
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/patient-markers, /api/result-entry/patient-markers
+            - PreserveHostHeader
+
+        - id: result-patient-results
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/patient-results/{specimenNo}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/patient-results/(?<specimenNo>.*), /api/result-entry/patient-results/${specimenNo}
+            - PreserveHostHeader
+
+        - id: result-patient-details
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/patient-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/patient-details, /api/result-entry/patient-details
+            - PreserveHostHeader
+
+        - id: result-investigation-details
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/investigation-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/investigation-details, /api/result-entry/investigation-details
+            - PreserveHostHeader
+
+        - id: result-first-review-investigation
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/first-review/investigation-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/first-review/investigation-details, /api/result-entry/first-review/investigation-details
+            - PreserveHostHeader
+
+        - id: result-previous-result
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/previous-result/{specimenNo}/{patientId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/previous-result/(?<specimenNo>.*)/(?<patientId>.*), /api/result-entry/previous-result/${specimenNo}/${patientId}
+            - PreserveHostHeader
+
+        - id: result-group-code
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/group-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/group-code, /api/result-entry/group-code
+            - PreserveHostHeader
+
+        - id: result-histology-marker
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/histology-marker
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/histology-marker, /api/result-entry/histology-marker
+            - PreserveHostHeader
+
+        - id: result-category-fields
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/category-fields
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/category-fields, /api/result-entry/categoryFields
+            - PreserveHostHeader
+
+        - id: result-previous-specimen-history
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/previousSpecimenHistory
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/previousSpecimenHistory, /api/result-entry/previousSpecimenHistory
+            - PreserveHostHeader
+
+        - id: result-test-details-eye-icon
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/getTestDetailsForEyeIcon
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/getTestDetailsForEyeIcon, /api/result-entry/getTestDetailsForEyeIcon
+            - PreserveHostHeader
+
+        - id: result-clinical-comments-description
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/clinicalCommentsDescription
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/clinicalCommentsDescription, /api/result-entry/clinicalCommentsDescription
+            - PreserveHostHeader
+
+        - id: result-clinical-history
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/clinicalHistory
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/clinicalHistory, /api/result-entry/clinicalHistory
+            - PreserveHostHeader
+
+        - id: result-result-comments
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/result-comments
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/result-comments, /api/result-entry/result-comments
+            - PreserveHostHeader
+
+        - id: result-high-low-indicator
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/numResult-high-low-indicator
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/numResult-high-low-indicator, /api/result-entry/numResult-high-low-indicator
+            - PreserveHostHeader
+
+        - id: result-validate-numeric-prefix
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/validate-numeric-prefix
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/validate-numeric-prefix, /api/result-entry/validate-numeric-prefix
+            - PreserveHostHeader
+
+        - id: result-validate-result-comment
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/validate-result-comment
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/validate-result-comment, /api/result-entry/validate-result-comment
+            - PreserveHostHeader
+
+        - id: result-current-specimen-history
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/currentSpecimenHistory
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/currentSpecimenHistory, /api/result-entry/currentSpecimenHistory
+            - PreserveHostHeader
+
+        - id: result-clinical-history-list
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/clinicalHistoryList
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/clinicalHistoryList, /api/result-entry/clinicalHistoryList
+            - PreserveHostHeader
+
+        - id: result-specimen-details
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/investigation/specimen-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/investigation/specimen-details, /api/result-entry/investigation/specimen-details
+            - PreserveHostHeader
+
+        - id: result-display-previous-result
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/display-previous-result
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/display-previous-result, /api/result-entry/display-previous-result
+            - PreserveHostHeader
+
+        - id: result-past-numeric-results
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/past-numeric-results
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/past-numeric-results, /api/result-entry/past-numeric-results
+            - PreserveHostHeader
+
+        - id: result-previous-test-results
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/previousTestResults
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/previousTestResults, /api/result-entry/previousTestResults
+            - PreserveHostHeader
+
+        - id: result-previous-test-results-comments
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/previousTestResultsComments
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/previousTestResultsComments, /api/result-entry/previousTestResultsComments
+            - PreserveHostHeader
+
+        - id: result-validate-specimen
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/IsSpecimenNumberExists
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/IsSpecimenNumberExists, /api/result-entry/IsSpecimenNumberExists
+            - PreserveHostHeader
+
+        - id: result-graph-past-numeric-result
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/graphPastNumericResult
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/graphPastNumericResult, /api/result-entry/graphPastNumericResult
+            - PreserveHostHeader
+
+        - id: result-text-code-previous-result
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/text-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/text-code, /api/result-entry/text-code
+            - PreserveHostHeader
+
+        - id: result-user-marker
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/user-marker
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/user-marker, /api/result-entry/user-marker
+            - PreserveHostHeader
+
+        - id: result-modification-reason-code
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/modification-reason-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/modification-reason-code, /api/result-entry/modification-reason-code
+            - PreserveHostHeader
+
+        - id: result-upload-images
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/upload-images
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/upload-images, /api/result-entry/upload-images
+            - PreserveHostHeader
+
+        - id: result-view-images
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/view-images
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/view-images, /api/result-entry/view-images
+            - PreserveHostHeader
+
+
+        - id: result-delete-images
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/delete-images
+            - Method=DELETE
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/delete-images, /api/result-entry/delete-images
+            - PreserveHostHeader
+
+        - id: result-get-images
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/get-images
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/get-images, /api/result-entry/get-images
+            - PreserveHostHeader
+
+        - id: result-delete-image
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/delete-image
+            - Method=DELETE
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/delete-image, /api/result-entry/delete-image
+            - PreserveHostHeader
+
+        - id: result-informed-by
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/informed-by
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/informed-by, /api/result-entry/informed-by
+            - PreserveHostHeader
+
+        - id: result-informed-to
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/informed-to
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/informed-to, /api/result-entry/informed-to
+            - PreserveHostHeader
+
+        - id: result-notify-text-codes
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/notify-text-codes
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/notify-text-codes, /api/result-entry/notify-text-codes
+            - PreserveHostHeader
+
+        - id: result-notify
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/notify
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/notify, /api/result-entry/notify
+            - PreserveHostHeader
+
+        - id: result-confirm-notify
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/confirm-notify
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - AddRequestHeader=Content-Type, application/json
+            - RewritePath=/api/gateway/result-entry/confirm-notify, /api/result-entry/confirm-notify
+            - PreserveHostHeader
+
+        - id: result-request
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/request
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/request, /api/result-entry/request
+            - PreserveHostHeader
+
+        - id: result-who-done-it-report
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/whoDoneItDocumentUrl
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/whoDoneItDocumentUrl, /api/result-entry/whoDoneItDocumentUrl
+            - PreserveHostHeader
+
+        - id: result-save
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/save
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/save, /api/result-hold-save/specimen-save
+            - PreserveHostHeader
+
+        - id: result-hold
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/hold
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/hold, /api/result-hold-save/specimen-hold
+            - PreserveHostHeader
+
+        - id: result-view-print-draft
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/viewPrintDraftCopy
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/viewPrintDraftCopy, /api/result-entry/viewPrintDraft
+            - PreserveHostHeader
+
+        - id: result-compute-validate
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/compute-and-validate
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/compute-and-validate, /api/result-entry/compute-and-validate
+            - PreserveHostHeader
+
+        - id: result-compute-validate-ok
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/compute-and-validate/ok
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/compute-and-validate/ok, /api/result-entry/compute-and-validate/ok
+            - PreserveHostHeader
+            
+        - id: result-compute-validate-ok-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/compute-and-validate/ok
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/compute-and-validate/ok, /api/result-entry/compute-and-validate/ok
+            - PreserveHostHeader
+
+        - id: result-compute-validate-alertYes
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/compute-and-validate/alertYes
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/compute-and-validate/alertYes, /api/result-entry/compute-and-validate/alertYes
+            - PreserveHostHeader
+
+        - id: result-compute-validate-alertYes-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/compute-and-validate/alertYes
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/compute-and-validate/alertYes, /api/result-entry/compute-and-validate/alertYes
+            - PreserveHostHeader
+
+        - id: result-work-group-validate
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/work-group-validate
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/work-group-validate, /api/result-entry/work-group-validate
+            - PreserveHostHeader
+
+        # Acknowledge Service Routes
+        - id: acknowledge-verify
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/acknowledge/verify
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/acknowledge/verify, /api/acknowledge/verify
+            - PreserveHostHeader
+
+        - id: acknowledge-specimen-details
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/specimenDetailsForAckAndVerify/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/specimenDetailsForAckAndVerify/(?<remaining>.*), /api/acknowledge/specimenDetailsForAckAndVerify/${remaining}
+            - PreserveHostHeader
+
+        - id: acknowledge-category-year
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/getCategoryYear
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/getCategoryYear, /api/acknowledge/getCategoryYear
+            - PreserveHostHeader
+
+        - id: acknowledge-insertAnalyzerRequest
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/insertAnalyzerRequest
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/insertAnalyzerRequest, /api/acknowledge/insertAnalyzerRequest
+            - PreserveHostHeader
+
+        - id: acknowledge-and-verifyBySpecimen
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/acknowledge-and-verifyBySpecimen/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/acknowledge-and-verifyBySpecimen/(?<remaining>.*), /api/acknowledge/acknowledge-and-verifyBySpecimen/${remaining}
+            - PreserveHostHeader
+
+        - id: acknowledge-and-verifyBySpecimenSwagger
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/acknowledge-and-verifyBySpecimen/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/acknowledge-and-verifyBySpecimen/(?<remaining>.*), /api/acknowledge/acknowledge-and-verifyBySpecimen/${remaining}
+            - PreserveHostHeader
+
+        # Level One Review Service Routes
+        - id: level-one-review-save
+          uri: http://level-one-review:8088
+          predicates:
+            - Path=/api/gateway/level-one-review/save
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/level-one-review/save, /api/level-one-review/save
+            - PreserveHostHeader
+
+        # Level Two Review Service Routes
+        - id: level-two-review-compute
+          uri: http://level-two-review:8088
+          predicates:
+            - Path=/api/gateway/level-two-review/compute
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/level-two-review/compute, /api/level-two-review/compute
+            - PreserveHostHeader
+
+        # Order Service Routes
+        - id: order-populate-tests
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/populate-order-tests
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/populate-order-tests, /api/order/populate-order-tests
+            - PreserveHostHeader
+
+        - id: order-validate-comment-code
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/validate-comment-code
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - AddRequestHeader=Content-Type, application/json
+            - RewritePath=/api/gateway/validate-comment-code, /api/order/validate-comment-code
+            - PreserveHostHeader
+
+        - id: order-validate-clinical-text-code
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/validate-clinical-text-code
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - AddRequestHeader=Content-Type, application/json
+            - RewritePath=/api/gateway/validate-clinical-text-code, /api/order/validate-clinical-text-code
+            - PreserveHostHeader
+
+        - id: order-category-fields
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/categoryFields/{facilityId}/{sectionCode}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/categoryFields/(?<facilityId>.*)/(?<sectionCode>.*)/(?<languageId>.*), /api/order/categoryFields/${facilityId}/${sectionCode}/${languageId}
+            - PreserveHostHeader
+
+        - id: order-clinical-comments
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/clinicalComments/{sectionCode}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/clinicalComments/(?<sectionCode>.*)/(?<languageId>.*), /api/order/clinicalComments/${sectionCode}/${languageId}
+            - PreserveHostHeader
+
+        - id: order-users-list
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/UsersList/{facilityId}/{sectionCode}/{applicationVersion}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/UsersList/(?<facilityId>.*)/(?<sectionCode>.*)/(?<applicationVersion>.*), /api/order/UsersList/${facilityId}/${sectionCode}/${applicationVersion}
+            - PreserveHostHeader
+
+        - id: order-clinical-history
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/clinicalHistory/{sectionCode}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/clinicalHistory/(?<sectionCode>.*)/(?<languageId>.*), /api/order/clinicalHistory/${sectionCode}/${languageId}
+            - PreserveHostHeader
+
+        - id: order-validate-orderId
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/validate-orderId/{facilityId}/{specimenNo}/{languageId}/{applicationVersion}/{orderId}/{orderTypeCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/validate-orderId/(?<facilityId>.*)/(?<specimenNo>.*)/(?<languageId>.*)/(?<applicationVersion>.*)/(?<orderId>.*)/(?<orderTypeCode>.*), /api/order/validate-orderId/${facilityId}/${specimenNo}/${languageId}/${applicationVersion}/${orderId}/${orderTypeCode}
+            - PreserveHostHeader
+
+        - id: order-referred-tests
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/referredTests/{facilityId}/{sectionCode}/{languageId}/{performSiteCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/referredTests/(?<facilityId>.*)/(?<sectionCode>.*)/(?<languageId>.*)/(?<performSiteCode>.*), /api/order/referredTests/${facilityId}/${sectionCode}/${languageId}/${performSiteCode}
+            - PreserveHostHeader
+
+        - id: order-dept-instructions
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/dept-instructions/{orderId}/{patientId}/{sectionCode}/{orderLineNum}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/dept-instructions/(?<orderId>.*)/(?<patientId>.*)/(?<sectionCode>.*)/(?<orderLineNum>.*), /api/order/dept-instructions/${orderId}/${patientId}/${sectionCode}/${orderLineNum}
+            - PreserveHostHeader
+
+        - id: order-hospital-orders
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/hospitalOrdersList/{orderTypeCode}/{facilityId}/{applicationVersion}/{sectionCode}/{userId}/{performSiteCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/hospitalOrdersList/(?<orderTypeCode>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<sectionCode>.*)/(?<userId>.*)/(?<performSiteCode>.*), /api/order/hospitalOrdersList/${orderTypeCode}/${facilityId}/${applicationVersion}/${sectionCode}/${userId}/${performSiteCode}
+            - PreserveHostHeader
+
+        - id: order-test-details
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/testDetails/{orderId}/{orderTypeCode}/{sectionCode}/{languageId}/{facilityId}/{applicationVersion}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/testDetails/(?<orderId>.*)/(?<orderTypeCode>.*)/(?<sectionCode>.*)/(?<languageId>.*)(?<facilityId>.*)/(?<applicationVersion>.*), /api/order/testDetails/${orderId}/${orderTypeCode}/${sectionCode}/${languageId}/${facilityId}/${applicationVersion}
+            - PreserveHostHeader
+
+        - id: order-hospital-orders-details
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/hospitalOrdersDetails/{facilityId}/{specimenNo}/{orderId}/{languageId}/{orderTypeCode}/{applicationVersion}/{sectionCode}/{userId}/{ack}/{workStationNo}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/hospitalOrdersDetails/(?<facilityId>.*)/(?<specimenNo>.*)/(?<orderId>.*)/(?<languageId>.*)/(?<orderTypeCode>.*)/(?<applicationVersion>.*)/(?<sectionCode>.*)/(?<userId>.*)/(?<ack>.*)/(?<workStationNo>.*), /api/order/hospitalOrdersDetails/${facilityId}/${specimenNo}/${orderId}/${languageId}/${orderTypeCode}/${applicationVersion}/${sectionCode}/${userId}/${ack}/${workStationNo}
+            - PreserveHostHeader
+
+        - id: order-search
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/searchOrders
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/searchOrders, /api/order/search
+            - PreserveHostHeader
+
+        - id: order-process-request-comment
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/processRequestComment
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/processRequestComment, /api/order/processcomment
+            - PreserveHostHeader
+
+        - id: order-process-clinical-desc
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/processClinicalDesc
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/processClinicalDesc, /api/order/processClinicalDesc
+            - PreserveHostHeader
+
+        - id: order-process-order
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/process-order
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/process-order, /api/order/process
+            - PreserveHostHeader
+
+        - id: order-check-specimen-status
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/check-specimenNo/{specimenNo}/{facilityId}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/check-specimenNo/(?<specimenNo>.*)/(?<facilityId>.*)/(?<languageId>.*), /api/order/check-status
+            - PreserveHostHeader
+
+        - id: order-validate-gtt
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/validate-gtt
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/validate-gtt, /api/order/validate-gtt
+            - PreserveHostHeader
+
+        - id: order-validate-interval-test
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/validate-interval-test
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/validate-interval-test, /api/order/validate-interval-test
+            - PreserveHostHeader
+
+        - id: order-validate-num-result
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/validate-num-result
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/validate-num-result, /api/order/validate-test-code/numeric-result
+            - PreserveHostHeader
+
+        - id: order-validate-num-result-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/validate-test-code/numeric-result
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/validate-test-code/numeric-result, /api/order/validate-test-code/numeric-result
+            - PreserveHostHeader
+
+        - id: swagger-clinical-comment-check
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/check-duplicate-comment
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/check-duplicate-comment, /api/order/check-duplicate-comment
+            - PreserveHostHeader
+
+        - id: clinical-comment-check
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/api/order/check-duplicate-comment
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/api/order/check-duplicate-comment, /api/order/check-duplicate-comment
+            - PreserveHostHeader
+
+        - id: swagger-clinical-suspend-check
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/check-status-comment
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/check-status-comment, /api/order/check-status-comment
+            - PreserveHostHeader
+
+        - id: clinical-suspend-check
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/api/order/check-status-comment
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/api/order/check-status-comment, /api/order/check-status-comment
+            - PreserveHostHeader
+
+        # Patient Service Routes
+        - id: patient-details
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/patient-details/{patientId}/{patientClass}/{orderId}/{facilityId}/{consultantCode}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/patient-details/(?<patientId>.*)/(?<patientClass>.*)/(?<orderId>.*)/(?<facilityId>.*)/(?<consultantCode>.*)/(?<languageId>.*), /api/patient/patient-details/${patientId}/${patientClass}/${orderId}/${facilityId}/${consultantCode}/${languageId}
+            - PreserveHostHeader
+
+        - id: patient-name-prefix
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/name-prefix
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/name-prefix, /api/patient/name-prefix
+            - PreserveHostHeader
+
+        - id: patient-birth-places
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/birthPlaces
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/birthPlaces, /api/patient/birth-details
+            - PreserveHostHeader
+
+        - id: patient-languages
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/languages
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/languages, /api/patient/language
+            - PreserveHostHeader
+
+        - id: patient-marital-status
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/marital-status
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/marital-status, /api/patient/marital-status
+            - PreserveHostHeader
+
+        - id: patient-category-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/category-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/category-code, /api/patient/category-code
+            - PreserveHostHeader
+
+        - id: patient-country-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/country-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/country-code, /api/patient/country-code
+            - PreserveHostHeader
+
+        - id: patient-race-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/race-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/race-code, /api/patient/race-code
+            - PreserveHostHeader
+
+        - id: patient-religion-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/religion-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/religion-code, /api/patient/religion-code
+            - PreserveHostHeader
+
+        - id: patient-ethnicity-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/ethnicity-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/ethnicity-code, /api/patient/ethnic-code
+            - PreserveHostHeader
+
+        - id: patient-area-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/area-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/area-code, /api/patient/area-code
+            - PreserveHostHeader
+
+        - id: patient-town-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/town-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/town-code, /api/patient/town-code
+            - PreserveHostHeader
+
+        - id: patient-region-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/region-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/region-code, /api/patient/region-code
+            - PreserveHostHeader
+
+        - id: patient-postal-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/postal-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/postal-code, /api/patient/postal-code
+            - PreserveHostHeader
+
+        - id: patient-relationship-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/relationship-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/relationship-code, /api/patient/relationship-code
+            - PreserveHostHeader
+
+        - id: patient-occupation-class-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/occupation-class-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/occupation-class-code, /api/patient/occupation-class-code
+            - PreserveHostHeader
+
+        - id: patient-occupation-code
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/occupation-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/occupation-code, /api/patient/occupation-code
+            - PreserveHostHeader
+
+        - id: patient-referrals
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/referrals
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/referrals, /api/patient/referrals
+            - PreserveHostHeader
+
+        - id: patient-external-all
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/external-patient/all
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/external-patient/all, /api/external-patient/all
+            - PreserveHostHeader
+
+        - id: patient-external-search
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/external-patient/search
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/external-patient/search, /api/external-patient/search
+            - PreserveHostHeader
+
+        - id: patient-external-advanced-search
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/external-patient/advanced-search
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/external-patient/advanced-search, /api/external-patient/advanced-search
+            - PreserveHostHeader
+
+        - id: patient-external-details
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/external-patient/{personId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/external-patient/(?<personId>.*), /api/external-patient/${personId}
+            - PreserveHostHeader
+
+        - id: patient-referral-details
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/referralPatientDetails/{patientId}/{languageId}/{sourceType}/{facilityId}/{applicationVersion}/{specimenNumber}/{sectionCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/referralPatientDetails/(?<patientId>.*)/(?<languageId>.*)/(?<sourceType>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<specimenNumber>.*)/(?<sectionCode>.*), /api/external-patient/referralPatientDetails/${patientId}/${languageId}/${sourceType}/${facilityId}/${applicationVersion}/${specimenNumber}/${sectionCode}
+            - PreserveHostHeader
+
+        - id: patient-specimen-code-description
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/specimenCodeAndDescription/{languageId}/{testCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/specimenCodeAndDescription/(?<languageId>.*)/(?<testCode>.*), /api/external-patient/specimenCodeAndDescription/${languageId}/${testCode}
+            - PreserveHostHeader
+
+        - id: patient-doctor-data
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/doctorData/{facilityId}/{parameterFacilityId}/{orderedFacilityId}/{languageId}/{sourceType}/{sourceCode}/{episodeType}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/doctorData/(?<facilityId>.*)/(?<parameterFacilityId>.*)/(?<orderedFacilityId>.*)/(?<languageId>.*)/(?<sourceType>.*)/(?<sourceCode>.*)/(?<episodeType>.*), /api/external-patient/doctorData/${facilityId}/${parameterFacilityId}/${orderedFacilityId}/${languageId}/${sourceType}/${sourceCode}/${episodeType}
+            - PreserveHostHeader
+
+        - id: patient-save-details
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/save-new-patient-details
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/save-new-patient-details, /api/patient/save-new-patient-details
+            - PreserveHostHeader
+
+        - id: patient-encounter-lists
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/encounterLists/{patientId}/{facilityId}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/encounterLists/(?<patientId>.*)/(?<facilityId>.*)/(?<languageId>.*), /api/patient/encounterLists/${patientId}/${facilityId}/${languageId}
+            - PreserveHostHeader
+
+        - id: patient-select-referral
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/selectReferral/{patientId}/{episodeType}/{episodeId}/{visitId}/{facilityId}/{performSiteCode}/{languageId}/{specimenNumber}/{applicationVersion}/{sectionCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/selectReferral/(?<patientId>.*)/(?<episodeType>.*)/(?<episodeId>.*)/(?<visitId>.*)/(?<facilityId>.*)/(?<performSiteCode>.*)/(?<languageId>.*)/(?<specimenNumber>.*)/(?<applicationVersion>.*)/(?<sectionCode>.*), /api/patient/selectReferral/${patientId}/${episodeType}/${episodeId}/${visitId}/${facilityId}/${performSiteCode}/${languageId}/${specimenNumber}/${applicationVersion}/${sectionCode}
+            - PreserveHostHeader
+
+        - id: patient-perform-site
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/performSiteCodeAndDescription/{facilityId}/{languageId}/{userId}/{sectionCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/performSiteCodeAndDescription/(?<facilityId>.*)/(?<languageId>.*)/(?<userId>.*)/(?<sectionCode>.*), /api/patient/performSiteCodeAndDescription/${facilityId}/${languageId}/${userId}/${sectionCode}
+            - PreserveHostHeader
+
+        - id: patient-external-details-full
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/externalPatientDetails/{patientId}/{languageId}/{sourceType}/{facilityId}/{applicationVersion}/{specimenNumber}/{sectionCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/externalPatientDetails/(?<patientId>.*)/(?<languageId>.*)/(?<sourceType>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<specimenNumber>.*)/(?<sectionCode>.*), /api/patient/externalPatientDetails/${patientId}/${languageId}/${sourceType}/${facilityId}/${applicationVersion}/${specimenNumber}/${sectionCode}
+            - PreserveHostHeader
+
+        - id: patient-filter-doctor-name
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/filterByDoctorName/{facilityId}/{patientId}/{languageId}/{doctorName}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/filterByDoctorName/(?<facilityId>.*)/(?<patientId>.*)/(?<languageId>.*)/(?<doctorName>.*), /api/patient/filterByDoctorName/${facilityId}/${patientId}/${languageId}/${doctorName}
+            - PreserveHostHeader
+
+        - id: patient-order-list-encounter
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/orderListByEncounter/{patientId}/{facilityId}/{applicationVersion}/{orderTypeCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/orderListByEncounter/(?<patientId>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<orderTypeCode>.*), /api/patient/orderListByEncounter/${patientId}/${facilityId}/${applicationVersion}/${orderTypeCode}
+            - PreserveHostHeader
+
+        - id: patient-search-doctor-name
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/searchDoctorName/{doctorName}/{patientId}/{facilityId}/{applicationVersion}/{orderTypeCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/searchDoctorName/(?<doctorName>.*)/(?<patientId>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<orderTypeCode>.*), /api/patient/searchDoctorName/${doctorName}/${patientId}/${facilityId}/${applicationVersion}/${orderTypeCode}
+            - PreserveHostHeader
+
+        - id: patient-encounter-orders-details
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/encounterOrdersDetails/{facilityId}/{specimenNo}/{orderId}/{languageId}/{orderTypeCode}/{applicationVersion}/{sectionCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/encounterOrdersDetails/(?<facilityId>.*)/(?<specimenNo>.*)/(?<orderId>.*)/(?<languageId>.*)/(?<orderTypeCode>.*)/(?<applicationVersion>.*)/(?<sectionCode>.*), /api/patient/encounterOrdersDetails/${facilityId}/${specimenNo}/${orderId}/${languageId}/${orderTypeCode}/${applicationVersion}/${sectionCode}
+            - PreserveHostHeader
+
+        - id: patient-source-code-description
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/sourceCodeAndDescription/{episodeType}/{facilityId}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/sourceCodeAndDescription/(?<episodeType>.*)/(?<facilityId>.*)/(?<languageId>.*), /api/external-patient/sourceCodeAndDescription/${episodeType}/${facilityId}/${languageId}
+            - PreserveHostHeader
+
+        - id: patient-encounter-by-episode
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/EncounterByEpisodeId/{facilityId}/{patientId}/{languageId}/{episodeId}/{sectionCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/EncounterByEpisodeId/(?<facilityId>.*)/(?<patientId>.*)/(?<languageId>.*)/(?<episodeId>.*)/(?<sectionCode>.*), /api/patient/EncounterByEpisodeId/${facilityId}/${patientId}/${languageId}/${episodeId}/${sectionCode}
+            - PreserveHostHeader
+
+        - id: patient-chart
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/getPatientChart
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/getPatientChart, /api/patient/getPatientChart
+            - PreserveHostHeader
+        - id: patient-ackverify-performsitecode
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/patient/performSiteDescriptionForAckAndVerify/{performSiteCode}/{sectionCode}/{facilityId}/{languageId}/{userId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/patient/performSiteDescriptionForAckAndVerify/(?<performSiteCode>.*)/(?<sectionCode>.*)/(?<facilityId>.*)/(?<languageId>.*)/(?<userId>.*), /api/patient/performSiteDescriptionForAckAndVerify/${performSiteCode}/${sectionCode}/${facilityId}/${languageId}/${userId}
+            - PreserveHostHeader
+        # Registration Service Routes
+        - id: registration-search-specimen
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/registration/searchBySpecimenNo/{specimenNo}/{facilityId}/{applicationVersion}/{languageId}/{userId}/{callingForm}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/registration/searchBySpecimenNo/(?<specimenNo>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<languageId>.*)/(?<userId>.*)/(?<callingForm>.*),/api/registration/searchBySpecimenNo/${specimenNo}/${facilityId}/${applicationVersion}/${languageId}/${userId}/${callingForm}
+            - PreserveHostHeader
+
+        - id: registration-search-specimen-ack
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/registration/searchBySpecimenNoAck/{specimenNo}/{facilityId}/{applicationVersion}/{languageId}/{callingForm}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/registration/searchBySpecimenNoAck/(?<specimenNo>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<languageId>.*)/(?<callingForm>.*),/api/registration/searchBySpecimenNoAck/${specimenNo}/${facilityId}/${applicationVersion}/${languageId}/${callingForm}
+            - PreserveHostHeader
+
+        - id: registration-submit
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/submitRegistration
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/submitRegistration, /api/registration/submitRegistration
+            - PreserveHostHeader
+
+        - id: registration-validate-spec-regd-datetime
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/validate/specRegdDateTime
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/validate/specRegdDateTime, /api/dates/validate/specRegdDateTime
+            - PreserveHostHeader
+
+        - id: registration-validate-spec-recd-datetime
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/validate/specRecdDateTime
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/validate/specRecdDateTime, /api/dates/validate/specRecdDateTime
+            - PreserveHostHeader
+
+        - id: registration-check-test-code-status
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/checkTestCodeStatus
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/checkTestCodeStatus, /api/registration/checkTestCodeStatus
+            - PreserveHostHeader
+
+        - id: registration-check-promt-result-status
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/checkPromtResultStatus
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/checkPromtResultStatus, /api/registration/checkPromtResultStatus
+            - PreserveHostHeader
+
+        - id: registration-validate-perform-site
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/registration/validate-perform-site
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/registration/validate-perform-site, /api/registration/validate-perform-site
+            - PreserveHostHeader
+        
+        - id: registration-print-specimen-label
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/print-label
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/print-label, /api/registration/print-label
+            - PreserveHostHeader
+
+        - id: registration-print-specimen-label-swagger
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/swagger/api/registration/print-label
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/registration/print-label, /api/registration/print-label
+            - PreserveHostHeader
+        
+        # Test Base Service Routes
+        - id: test-base-process-date
+          uri: http://test-base:8086
+          predicates:
+            - Path=/api/gateway/test-codes/process-date-yn
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/test-codes/process-date-yn, /api/test-codes/process-date-yn
+            - PreserveHostHeader
+
+        # User Profile Service Routes
+        - id: userprofile-register
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/userprofile/register
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/userprofile/register, /api/user/register
+            - PreserveHostHeader
+
+        - id: userprofile-validate
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/userprofile/validate
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/userprofile/validate, /api/user/validate
+            - PreserveHostHeader
+
+        - id: userprofile-menu
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/userprofile/responsibilities/{responsibilityId}/menu
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/userprofile/responsibilities/(?<responsibilityId>.*)/menu, /api/responsibilities/${responsibilityId}/menu
+            - PreserveHostHeader
+
+        - id: userprofile-function-ids
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/menu-options/{menuId}/function-ids
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/menu-options/(?<menuId>.*)/function-ids, /api/menu-options/${menuId}/function-ids
+            - PreserveHostHeader
+
+        - id: userprofile-resp-ids
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/resp-ids
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/resp-ids, /api/user/resp-ids
+            - PreserveHostHeader
+
+        - id: userprofile-password-change
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/password/change
+            - Method=PUT
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/password/change, /api/security/password/change
+            - PreserveHostHeader
+
+        - id: userprofile-pin-change
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/pin/change
+            - Method=PUT
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/pin/change, /api/security/pin/change
+            - PreserveHostHeader
+
+        - id: userprofile-system-version
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/system/version
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/system/version, /api/system/version
+            - PreserveHostHeader
+
+        - id: userprofile-register-user
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/userprofile/registerUser
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/x-www-form-urlencoded
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/userprofile/registerUser, /api/user/registerUserName
+            - PreserveHostHeader
+
+        - id: userprofile-default-pref
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/userprofile/default-pref
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/userprofile/default-pref, /api/user/default-pref
+            - PreserveHostHeader
+
+        - id: userprofile-create-default-pref
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/userprofile/create-defaultPref
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/userprofile/create-defaultPref, /api/user/create-defaultPref
+            - PreserveHostHeader
+
+        - id: userprofile-check-assignment
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/checkAssignment
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/checkAssignment, /api/user/checkAssignment
+            - PreserveHostHeader
+
+        # Acknowledge Service Routes
+        - id: acknowledge-and-verify
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/acknowledge-and-verify/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/acknowledge-and-verify/(?<remaining>.*), /api/acknowledge/acknowledge-and-verify/${remaining}
+            - PreserveHostHeader
+
+        # New Swagger Routes
+        - id: userprofile-auth-login-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/login
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/login, /api/user/login
+            - PreserveHostHeader
+
+        - id: userprofile-auth-logout-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/logout
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/logout, /api/user/logout
+            - PreserveHostHeader
+
+        - id: userprofile-auth-refresh-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/refreshToken
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/refreshToken, /api/user/refreshToken
+            - PreserveHostHeader
+
+        - id: userprofile-register-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/register
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/register, /api/user/register
+            - PreserveHostHeader
+
+        - id: userprofile-validate-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/validate
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/validate, /api/user/validate
+            - PreserveHostHeader
+
+        # Facility Service Swagger Routes
+        - id: facility-details-swagger
+          uri: http://facility:8085
+          predicates:
+            - Path=/api/gateway/swagger/api/facility/{facilityId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/facility/(?<facilityId>.*), /api/facility/${facilityId}
+            - PreserveHostHeader
+
+        # Result Entry Service Swagger Routes
+        - id: result-list-specimens-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/list-of-specimens
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/list-of-specimens, /api/result-entry/list-of-specimens
+            - PreserveHostHeader
+
+        - id: result-patient-markers-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/patient-markers
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/patient-markers, /api/result-entry/patient-markers
+            - PreserveHostHeader
+
+        - id: result-patient-results-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/patient-results/{specimenNo}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/patient-results/(?<specimenNo>.*), /api/result-entry/patient-results/${specimenNo}
+            - PreserveHostHeader
+
+        - id: result-patient-details-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/patient-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/patient-details, /api/result-entry/patient-details
+            - PreserveHostHeader
+
+        - id: result-investigation-details-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/investigation-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/investigation-details, /api/result-entry/investigation-details
+            - PreserveHostHeader
+
+        - id: result-first-review-investigation-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/first-review/investigation-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/first-review/investigation-details, /api/result-entry/first-review/investigation-details
+            - PreserveHostHeader
+
+        - id: result-previous-result-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/previous-result/{specimenNo}/{patientId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/previous-result/(?<specimenNo>.*)/(?<patientId>.*), /api/result-entry/previous-result/${specimenNo}/${patientId}
+            - PreserveHostHeader
+
+        - id: result-group-code-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/group-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/group-code, /api/result-entry/group-code
+            - PreserveHostHeader
+
+        - id: result-histology-marker-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/histology-marker
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/histology-marker, /api/result-entry/histology-marker
+            - PreserveHostHeader
+
+        - id: result-category-fields-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/categoryFields
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/categoryFields, /api/result-entry/categoryFields
+            - PreserveHostHeader
+
+        - id: result-previous-specimen-history-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/previousSpecimenHistory
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/previousSpecimenHistory, /api/result-entry/previousSpecimenHistory
+            - PreserveHostHeader
+
+        - id: result-test-details-eye-icon-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/getTestDetailsForEyeIcon
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/getTestDetailsForEyeIcon, /api/result-entry/getTestDetailsForEyeIcon
+            - PreserveHostHeader
+
+        - id: order-hospital-orders-details-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/hospitalOrdersDetails/{facilityId}/{specimenNo}/{orderId}/{languageId}/{orderTypeCode}/{applicationVersion}/{sectionCode}/{userId}/{ack}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/hospitalOrdersDetails/(?<facilityId>.*)/(?<specimenNo>.*)/(?<orderId>.*)/(?<languageId>.*)/(?<orderTypeCode>.*)/(?<applicationVersion>.*)/(?<sectionCode>.*)/(?<userId>.*)/(?<ack>.*), /api/order/hospitalOrdersDetails/${facilityId}/${specimenNo}/${orderId}/${languageId}/${orderTypeCode}/${applicationVersion}/${sectionCode}/${userId}/${ack}
+            - PreserveHostHeader
+
+        - id: result-clinical-comments-description-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/clinicalCommentsDescription
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/clinicalCommentsDescription, /api/result-entry/clinicalCommentsDescription
+            - PreserveHostHeader
+
+        - id: result-clinical-history-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/clinicalHistory
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/clinicalHistory, /api/result-entry/clinicalHistory
+            - PreserveHostHeader
+
+        - id: result-result-comments-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/result-comments
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/result-comments, /api/result-entry/result-comments
+            - PreserveHostHeader
+
+        - id: result-text-code-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/text-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/text-code, /api/result-entry/text-code
+            - PreserveHostHeader
+
+        - id: result-high-low-indicator-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/numResult-high-low-indicator
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/numResult-high-low-indicator, /api/result-entry/numResult-high-low-indicator
+            - PreserveHostHeader
+
+        - id: result-validate-numeric-prefix-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/validate-numeric-prefix
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/validate-numeric-prefix, /api/result-entry/validate-numeric-prefix
+            - PreserveHostHeader
+
+        - id: result-validate-result-comment-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/validate-result-comment
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/validate-result-comment, /api/result-entry/validate-result-comment
+            - PreserveHostHeader
+
+        - id: result-current-specimen-history-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/currentSpecimenHistory
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/currentSpecimenHistory, /api/result-entry/currentSpecimenHistory
+            - PreserveHostHeader
+
+        - id: result-clinical-history-list-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/clinicalHistoryList
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/clinicalHistoryList, /api/result-entry/clinicalHistoryList
+            - PreserveHostHeader
+
+        - id: result-specimen-details-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/investigation/specimen-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/investigation/specimen-details, /api/result-entry/investigation/specimen-details
+            - PreserveHostHeader
+
+        - id: result-display-previous-result-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/display-previous-result
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/display-previous-result, /api/result-entry/display-previous-result
+            - PreserveHostHeader
+
+        - id: result-past-numeric-results-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/past-numeric-results
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/past-numeric-results, /api/result-entry/past-numeric-results
+            - PreserveHostHeader
+
+        - id: result-previous-test-results-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/previousTestResults
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/previousTestResults, /api/result-entry/previousTestResults
+            - PreserveHostHeader
+
+        - id: result-previous-test-results-comments-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/previousTestResultsComments
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/previousTestResultsComments, /api/result-entry/previousTestResultsComments
+            - PreserveHostHeader
+
+        - id: result-validate-specimen-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/IsSpecimenNumberExists
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/IsSpecimenNumberExists, /api/result-entry/IsSpecimenNumberExists
+            - PreserveHostHeader
+
+        - id: result-graph-past-numeric-result-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/graphPastNumericResult
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/graphPastNumericResult, /api/result-entry/graphPastNumericResult
+            - PreserveHostHeader
+
+        - id: result-text-code-previous-result-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/text-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/text-code, /api/result-entry/text-code
+            - PreserveHostHeader
+
+        - id: result-user-marker-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/user-marker
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/user-marker, /api/result-entry/user-marker
+            - PreserveHostHeader
+
+        - id: result-modification-reason-code-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/modification-reason-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/modification-reason-code, /api/result-entry/modification-reason-code
+            - PreserveHostHeader
+
+        - id: result-upload-images-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/upload-images
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/upload-images, /api/result-entry/upload-images
+            - PreserveHostHeader
+
+        - id: result-view-images-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/view-images
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/view-images, /api/result-entry/view-images
+            - PreserveHostHeader
+
+        - id: result-delete-images-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/delete-images
+            - Method=DELETE
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/delete-images, /api/result-entry/delete-images
+            - PreserveHostHeader
+
+        - id: result-get-images-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/get-images
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/get-images, /api/result-entry/get-images
+            - PreserveHostHeader
+
+        - id: result-delete-image-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/delete-image
+            - Method=DELETE
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/delete-image, /api/result-entry/delete-image
+            - PreserveHostHeader
+
+        - id: result-informed-by-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/informed-by
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/informed-by, /api/result-entry/informed-by
+            - PreserveHostHeader
+
+        - id: result-informed-to-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/informed-to
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/informed-to, /api/result-entry/informed-to
+            - PreserveHostHeader
+
+        - id: result-notify-text-codes-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/notify-text-codes
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/notify-text-codes, /api/result-entry/notify-text-codes
+            - PreserveHostHeader
+
+        - id: result-notify-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/notify
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/notify, /api/result-entry/notify
+            - PreserveHostHeader
+
+        - id: result-confirm-notify-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/confirm-notify
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/confirm-notify, /api/result-entry/confirm-notify
+            - PreserveHostHeader
+
+        - id: result-request-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/request
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/request, /api/result-entry/request
+            - PreserveHostHeader
+
+        - id: result-who-done-it-report-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/whoDoneItDocumentUrl
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/whoDoneItDocumentUrl, /api/result-entry/whoDoneItDocumentUrl
+            - PreserveHostHeader
+
+        - id: result-save-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-hold-save/specimen-save
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-hold-save/specimen-save, /api/result-hold-save/specimen-save
+            - PreserveHostHeader
+
+        - id: result-hold-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-hold-save/specimen-hold
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-hold-save/specimen-hold, /api/result-hold-save/specimen-hold
+            - PreserveHostHeader
+
+        - id: result-view-print-draft-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/viewPrintDraft
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/viewPrintDraft, /api/result-entry/viewPrintDraft
+            - PreserveHostHeader
+
+        - id: result-compute-validate-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/compute-and-validate
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/compute-and-validate, /api/result-entry/compute-and-validate
+            - PreserveHostHeader
+
+        - id: result-work-group-validate-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/work-group-validate
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/work-group-validate, /api/result-entry/work-group-validate
+            - PreserveHostHeader
+
+        # Acknowledge Service Swagger Routes
+        - id: acknowledge-verify-swagger
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/verify
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/verify, /api/acknowledge/verify
+            - PreserveHostHeader
+
+        - id: acknowledge-specimen-details
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/specimenDetailsForAckAndVerify/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/specimenDetailsForAckAndVerify/(?<remaining>.*), /api/acknowledge/specimenDetailsForAckAndVerify/${remaining}
+            - PreserveHostHeader
+
+        - id: acknowledge-category-year
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/getCategoryYear
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/getCategoryYear, /api/acknowledge/getCategoryYear
+            - PreserveHostHeader
+
+        - id: acknowledge-and-verify
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/acknowledge-and-verify/**
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/acknowledge-and-verify/(?<remaining>.*), /api/acknowledge/acknowledge-and-verify/${remaining}
+            - PreserveHostHeader
+
+        - id: acknowledge-insertAnalyzerRequest
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/insertAnalyzerRequest
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/insertAnalyzerRequest, /api/acknowledge/insertAnalyzerRequest
+            - PreserveHostHeader
+
+        # Level One Review Service Swagger Routes
+        - id: level-one-review-save-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/level-one-review/save
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/level-one-review/save, /api/level-one-review/save
+            - PreserveHostHeader
+
+        # Level Two Review Service Swagger Routes
+        - id: level-two-review-compute-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/level-two-review/compute
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/level-two-review/compute, /api/level-two-review/compute
+            - PreserveHostHeader
+
+        # Order Service Swagger Routes
+        - id: order-populate-tests-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/populate-order-tests
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/populate-order-tests, /api/order/populate-order-tests
+            - PreserveHostHeader
+
+        - id: order-category-fields-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/categoryFields/{facilityId}/{sectionCode}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/categoryFields/(?<facilityId>.*)/(?<sectionCode>.*)/(?<languageId>.*), /api/order/categoryFields/${facilityId}/${sectionCode}/${languageId}
+            - PreserveHostHeader
+
+        - id: order-clinical-comments-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/clinicalComments/{sectionCode}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/clinicalComments/(?<sectionCode>.*)/(?<languageId>.*), /api/order/clinicalComments/${sectionCode}/${languageId}
+            - PreserveHostHeader
+
+        - id: order-users-list-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/UsersList/{facilityId}/{sectionCode}/{applicationVersion}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/UsersList/(?<facilityId>.*)/(?<sectionCode>.*)/(?<applicationVersion>.*), /api/order/UsersList/${facilityId}/${sectionCode}/${applicationVersion}
+            - PreserveHostHeader
+
+        - id: order-clinical-history-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/clinicalHistory/{sectionCode}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/clinicalHistory/(?<sectionCode>.*)/(?<languageId>.*), /api/order/clinicalHistory/${sectionCode}/${languageId}
+            - PreserveHostHeader
+
+        - id: order-validate-orderId-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/validate-orderId/{facilityId}/{specimenNo}/{languageId}/{applicationVersion}/{orderId}/{orderTypeCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/validate-orderId/(?<facilityId>.*)/(?<specimenNo>.*)/(?<languageId>.*)/(?<applicationVersion>.*)/(?<orderId>.*)/(?<orderTypeCode>.*), /api/order/validate-orderId/${facilityId}/${specimenNo}/${languageId}/${applicationVersion}/${orderId}/${orderTypeCode}
+            - PreserveHostHeader
+
+        - id: order-referred-tests-swagger
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/referredTests/{facilityId}/{sectionCode}/{languageId}/{performSiteCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/referredTests/(?<facilityId>.*)/(?<sectionCode>.*)/(?<languageId>.*)/(?<performSiteCode>.*), /api/order/referredTests/${facilityId}/${sectionCode}/${languageId}/${performSiteCode}
+            - PreserveHostHeader
+
+        # Patient Service Swagger Routes
+        - id: patient-details-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/patient-details/{patientId}/{patientClass}/{orderId}/{facilityId}/{consultantCode}/{languageId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/patient-details/(?<patientId>.*)/(?<patientClass>.*)/(?<orderId>.*)/(?<facilityId>.*)/(?<consultantCode>.*)/(?<languageId>.*), /api/patient/patient-details/${patientId}/${patientClass}/${orderId}/${facilityId}/${consultantCode}/${languageId}
+            - PreserveHostHeader
+
+        - id: patient-name-prefix-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/name-prefix
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/name-prefix, /api/patient/name-prefix
+            - PreserveHostHeader
+
+        - id: patient-birth-places-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/birth-details
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/birth-details, /api/patient/birth-details
+            - PreserveHostHeader
+
+        - id: patient-languages-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/language
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/language, /api/patient/language
+            - PreserveHostHeader
+
+        - id: patient-marital-status-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/marital-status
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/marital-status, /api/patient/marital-status
+            - PreserveHostHeader
+
+        - id: patient-category-code-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/category-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/category-code, /api/patient/category-code
+            - PreserveHostHeader
+
+        - id: patient-country-code-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/country-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/country-code, /api/patient/country-code
+            - PreserveHostHeader
+
+        - id: patient-race-code-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/race-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/race-code, /api/patient/race-code
+            - PreserveHostHeader
+
+        - id: patient-religion-code-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/religion-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/religion-code, /api/patient/religion-code
+            - PreserveHostHeader
+
+        - id: patient-ethnicity-code-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/ethnic-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/ethnic-code, /api/patient/ethnic-code
+            - PreserveHostHeader
+
+        # Registration Service Swagger Routes (continued)
+        - id: registration-validate-spec-regd-datetime-swagger
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/swagger/api/dates/validate/specRegdDateTime
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/dates/validate/specRegdDateTime, /api/dates/validate/specRegdDateTime
+            - PreserveHostHeader
+
+        - id: registration-validate-spec-recd-datetime-swagger
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/swagger/api/dates/validate/specRecdDateTime
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/dates/validate/specRecdDateTime, /api/dates/validate/specRecdDateTime
+            - PreserveHostHeader
+
+        - id: registration-validate-perform-site-swagger
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/swagger/api/registration/validate-perform-site
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/registration/validate-perform-site, /api/registration/validate-perform-site
+            - PreserveHostHeader
+
+        - id: registration-search-specimen-ack-swagger
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/swagger/api/registration/searchBySpecimenNoAck/{specimenNo}/{facilityId}/{applicationVersion}/{languageId}/{callingForm}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/registration/searchBySpecimenNoAck/(?<specimenNo>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<languageId>.*)/(?<callingForm>.*), /api/registration/searchBySpecimenNoAck/${specimenNo}/${facilityId}/${applicationVersion}/${languageId}/${callingForm}
+            - PreserveHostHeader
+
+        - id: registration-search-specimen-swagger
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/swagger/api/registration/searchBySpecimenNo/{specimenNo}/{facilityId}/{applicationVersion}/{languageId}/{userId}/{callingForm}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/registration/searchBySpecimenNo/(?<specimenNo>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<languageId>.*)/(?<userId>.*)/(?<callingForm>.*), /api/registration/searchBySpecimenNo/${specimenNo}/${facilityId}/${applicationVersion}/${languageId}/${userId}/${callingForm}
+            - PreserveHostHeader
+
+        # Test Base Service Swagger Routes
+        - id: test-base-process-date-swagger
+          uri: http://test-base:8086
+          predicates:
+            - Path=/api/gateway/swagger/api/test-codes/process-date-yn
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/test-codes/process-date-yn, /api/test-codes/process-date-yn
+            - PreserveHostHeader
+
+        # Additional Patient Service Swagger Routes
+        - id: patient-external-advanced-search-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/external-patient/advanced-search
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/external-patient/advanced-search, /api/external-patient/advanced-search
+            - PreserveHostHeader
+
+        - id: patient-save-details-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/save-new-patient-details
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/save-new-patient-details, /api/patient/save-new-patient-details
+            - PreserveHostHeader
+
+        - id: patient-chart-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/getPatientChart
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/getPatientChart, /api/patient/getPatientChart
+            - PreserveHostHeader
+        - id: patient-ackverify-performsitecode-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/performSiteDescriptionForAckAndVerify/{performSiteCode}/{sectionCode}/{facilityId}/{languageId}/{userId}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/performSiteDescriptionForAckAndVerify/(?<performSiteCode>.*)/(?<sectionCode>.*)/(?<facilityId>.*)/(?<languageId>.*)/(?<userId>.*), /api/patient/performSiteDescriptionForAckAndVerify/${performSiteCode}/${sectionCode}/${facilityId}/${languageId}/${userId}
+            - PreserveHostHeader
+        # Additional UserProfile Service Swagger Routes
+        - id: userprofile-menu-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/responsibilities/{responsibilityId}/menu
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/responsibilities/(?<responsibilityId>.*)/menu, /api/responsibilities/${responsibilityId}/menu
+            - PreserveHostHeader
+
+        - id: userprofile-function-ids-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/menu-options/{menuId}/function-ids
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/menu-options/(?<menuId>.*)/function-ids, /api/menu-options/${menuId}/function-ids
+            - PreserveHostHeader
+
+        - id: userprofile-resp-ids-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/resp-ids
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/resp-ids, /api/user/resp-ids
+            - PreserveHostHeader
+
+        - id: userprofile-password-change-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/security/password/change
+            - Method=PUT
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/security/password/change, /api/security/password/change
+            - PreserveHostHeader
+
+        - id: userprofile-pin-change-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/security/pin/change
+            - Method=PUT
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/json
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/security/pin/change, /api/security/pin/change
+            - PreserveHostHeader
+
+        - id: userprofile-system-version-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/system/version
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/system/version, /api/system/version
+            - PreserveHostHeader
+
+        - id: userprofile-register-user-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/registerUserName
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Content-Type, application/x-www-form-urlencoded
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/registerUserName, /api/user/registerUserName
+            - PreserveHostHeader
+
+        - id: userprofile-default-pref-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/default-pref
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/default-pref, /api/user/default-pref
+            - PreserveHostHeader
+
+        - id: userprofile-create-default-pref-swagger
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/swagger/api/user/create-defaultPref
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/user/create-defaultPref, /api/user/create-defaultPref
+            - PreserveHostHeader		
+
+        # Additional Order Service Swagger Routes
+        - id: order-dept-instructions-swagger
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/dept-instructions/{orderId}/{patientId}/{sectionCode}/{orderLineNum}/{orderTypeCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://localhost:8181
+            - RewritePath=/api/gateway/swagger/api/order/dept-instructions/(?<orderId>.*)/(?<patientId>.*)/(?<sectionCode>.*)/(?<orderLineNum>.*)/(?<orderTypeCode>.*), /api/order/dept-instructions/${orderId}/${patientId}/${sectionCode}/${orderLineNum}/${orderTypeCode}
+            - PreserveHostHeader
+
+        - id: order-hospital-orders-swagger
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/hospitalOrdersList/{orderTypeCode}/{facilityId}/{applicationVersion}/{sectionCode}/{userId}/{performSiteCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://localhost:8181
+            - RewritePath=/api/gateway/swagger/api/order/hospitalOrdersList/(?<orderTypeCode>.*)/(?<facilityId>.*)/(?<applicationVersion>.*)/(?<sectionCode>.*)/(?<userId>.*)/(?<performSiteCode>.*), /api/order/hospitalOrdersList/${orderTypeCode}/${facilityId}/${applicationVersion}/${sectionCode}/${userId}/${performSiteCode}
+            - PreserveHostHeader
+
+        # Additional Patient Service Swagger Routes
+        - id: patient-area-code-swagger
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/area-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://localhost:8181
+            - RewritePath=/api/gateway/swagger/api/patient/area-code, /api/patient/area-code
+            - PreserveHostHeader
+
+        - id: patient-town-code-swagger
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/town-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://localhost:8181
+            - RewritePath=/api/gateway/swagger/api/patient/town-code, /api/patient/town-code
+            - PreserveHostHeader
+
+        - id: patient-chart-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/patient/getPatientChart
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/patient/getPatientChart, /api/patient/getPatientChart
+            - PreserveHostHeader
+
+        - id: global-errorCodeDefinition
+          uri: http://userprofile:8081
+          predicates:
+            - Path=/api/gateway/global/errorCodeDefinition
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/global/errorCodeDefinition, /api/global/errorCodeDefinition
+            - PreserveHostHeader
+
+        - id: registration-check-promt-result-status-swagger
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/swagger/api/registration/checkPromtResultStatus
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/registration/checkPromtResultStatus, /api/registration/checkPromtResultStatus
+            - PreserveHostHeader
+
+        - id: swagger-validate-assign-user
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/validate-assign-user
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/validate-assign-user, /api/acknowledge/validate-assign-user
+            - PreserveHostHeader
+
+        - id: swagger-validate-specimenButton
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/specimen-button
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/specimen-button, /api/acknowledge/specimen-button
+            - PreserveHostHeader
+
+        - id: validate-specimenButton
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/api/acknowledge/specimen-button
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/api/acknowledge/specimen-button, /api/acknowledge/specimen-button
+            - PreserveHostHeader
+
+        - id: validate-assign-user
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/acknowledge/validate-assign-user
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/acknowledge/validate-assign-user, /api/acknowledge/validate-assign-user
+            - PreserveHostHeader
+
+        - id: swagger-validate-category-year
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/validate-category-year
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/validate-category-year, /api/acknowledge/validate-category-year
+            - PreserveHostHeader
+
+        - id: swagger-validate-category-number
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/validate-category-number
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/validate-category-number, /api/acknowledge/validate-category-number
+            - PreserveHostHeader
+
+        - id: swagger-category-configuration
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/swagger/api/acknowledge/category-configuration
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/acknowledge/category-configuration, /api/acknowledge/category-configuration
+            - PreserveHostHeader
+
+        - id: validate-category-year
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/acknowledge/validate-category-year
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/acknowledge/validate-category-year, /api/acknowledge/validate-category-year
+            - PreserveHostHeader
+
+        - id: validate-category-number
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/acknowledge/validate-category-number
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/acknowledge/validate-category-number, /api/acknowledge/validate-category-number
+            - PreserveHostHeader
+
+        - id: category-configuration
+          uri: http://acknowledge:8087
+          predicates:
+            - Path=/api/gateway/acknowledge/category-configuration
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/acknowledge/category-configuration, /api/acknowledge/category-configuration
+            - PreserveHostHeader
+
+        - id: patient-perform-site-patient-swagger
+          uri: http://patient:8083
+          predicates:
+            - Path=/api/gateway/swagger/api/performSiteCodeAndDescription/{facilityId}/{languageId}/{userId}/{sectionCode}
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/performSiteCodeAndDescription/(?<facilityId>.*)/(?<languageId>.*)/(?<userId>.*)/(?<sectionCode>.*), /api/patient/performSiteCodeAndDescription/${facilityId}/${languageId}/${userId}/${sectionCode}
+            - PreserveHostHeader
+            
+        - id: result-test-details-eye-icon-testbase
+          uri: http://testbase:8086
+          predicates:
+            - Path=/api/gateway/rl-test-results/getTestDetailsForEyeIcon
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/rl-test-results/getTestDetailsForEyeIcon, /api/rl-test-results/getTestDetailsForEyeIcon
+            - PreserveHostHeader
+
+        - id: result-test-details-eye-icon-testbase-swagger
+          uri: http://testbase:8086
+          predicates:
+            - Path=/api/gateway/swagger/api/rl-test-results/getTestDetailsForEyeIcon
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/rl-test-results/getTestDetailsForEyeIcon, /api/rl-test-results/getTestDetailsForEyeIcon
+            - PreserveHostHeader
+
+        - id: result-text-code-new
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-text-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-text-code, /api/result-entry/result-text-code
+            - PreserveHostHeader
+
+        - id: result-text-code-new-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/result-text-code
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/result-text-code, /api/result-entry/result-text-code
+            - PreserveHostHeader
+
+        - id: result-swagger-template-creation
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/templates/insert
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/templates/insert, /api/templates/insert
+            - PreserveHostHeader
+
+        - id: result-swagger-delete-template
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/templates/deleteTemplateByCode
+            - Method=DELETE
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/templates/deleteTemplateByCode, /api/templates/deleteTemplateByCode
+            - PreserveHostHeader
+
+        - id: result-swagger-get-template
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/templates/getTemplateByCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/templates/getTemplateByCode, /api/templates/getTemplateByCode
+            - PreserveHostHeader
+
+        - id: result-swagger-getAll-template
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/templates/templates
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/templates/templates, /api/templates/templates
+            - PreserveHostHeader
+
+        - id: result-swagger-template-getCode
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/templates/data-item-codes
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/templates/data-item-codes, /api/templates/data-item-codes
+            - PreserveHostHeader
+
+        - id: result-template-creation
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/templates/insert
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/templates/insert, /api/templates/insert
+            - PreserveHostHeader
+
+        - id: result-delete-template
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/templates/deleteTemplateByCode
+            - Method=DELETE
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/templates/deleteTemplateByCode, /api/templates/deleteTemplateByCode
+            - PreserveHostHeader
+
+        - id: result-get-template
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/templates/getTemplateByCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/templates/getTemplateByCode, /api/templates/getTemplateByCode
+            - PreserveHostHeader
+
+        - id: result-getAll-template
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/templates/templates
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/templates/templates, /api/templates/templates
+            - PreserveHostHeader
+
+        - id: result-template-getCode
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/templates/data-item-codes
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/templates/data-item-codes, /api/templates/data-item-codes
+            - PreserveHostHeader
+
+        - id: swagger-cancelButton
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-hold-save/cancelButton
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-hold-save/cancelButton, /api/result-hold-save/cancelButton
+            - PreserveHostHeader
+
+        - id: validate-cancelButton
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-hold-save/cancelButton
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-hold-save/cancelButton, /api/result-hold-save/cancelButton
+            - PreserveHostHeader
+
+        - id: swagger-closeButtonInComment
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/comments/close
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/comments/close, /api/result-entry/comments/close
+            - PreserveHostHeader
+
+        - id: validate-closeButtonInComment
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/api/result-entry/comments/close
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/result-entry/comments/close, /api/result-entry/comments/close
+            - PreserveHostHeader
+
+
+
+        - id: swagger-modify-close
+          uri: http://result:8088
+          predicates:
+              - Path=/api/gateway/swagger/api/result-entry/modify/close
+              - Method=GET
+          filters:
+              - AddRequestHeader=X-Gateway-Type, spring-cloud
+              - AddRequestHeader=Origin, http://gateway:8181
+              - RewritePath=/api/gateway/swagger/api/result-entry/modify/close, /api/result-entry/modify/close
+              - PreserveHostHeader
+
+        - id:  modify-close
+          uri: http://result:8088
+          predicates:
+                  - Path=/api/gateway/api/result-entry/modify/close
+                  - Method=GET
+          filters:
+                  - AddRequestHeader=X-Gateway-Type, spring-cloud
+                  - AddRequestHeader=Origin, http://gateway:8181
+                  - RewritePath=/api/result-entry/modify/close, /api/result-entry/modify/close
+                  - PreserveHostHeader
+
+        - id: swagger-validate-notifyTo
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/validateNotifyTo
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/validateNotifyTo, /api/result-entry/validateNotifyTo
+            - PreserveHostHeader
+
+        - id: validate-notifyTo
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/validateNotifyTo
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/validateNotifyTo, /api/result-entry/validateNotifyTo
+            - PreserveHostHeader
+
+
+        - id: swagger-validate-notifyBy
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/validateNotifyBy
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/validateNotifyBy, /api/result-entry/validateNotifyBy
+            - PreserveHostHeader
+
+        - id: validate-notifyBy
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/validateNotifyBy
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/validateNotifyBy, /api/result-entry/validateNotifyBy
+            - PreserveHostHeader
+
+        - id: swagger-validate-notifyCode
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/validateNotifyCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/validateNotifyCode, /api/result-entry/validateNotifyCode
+            - PreserveHostHeader
+
+        - id: validate-resultText
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/validateResultText
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/validateResultText, /api/result-entry/validateResultText
+            - PreserveHostHeader
+
+        - id: swagger-validate-resultText
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/validateResultText
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/validateResultText, /api/result-entry/validateResultText
+            - PreserveHostHeader
+
+        - id: validate-notifyCode
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/validateNotifyCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/validateNotifyCode, /api/result-entry/validateNotifyCode
+            - PreserveHostHeader
+
+        - id: swagger-checkDuplicateResultTextCodes
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/checkDuplicateResultTextCodes
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/checkDuplicateResultTextCodes, /api/result-entry/checkDuplicateResultTextCodes
+            - PreserveHostHeader
+
+        - id: validate-checkDuplicateResultTextCodes
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/checkDuplicateResultTextCodes
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/checkDuplicateResultTextCodes, /api/result-entry/checkDuplicateResultTextCodes
+            - PreserveHostHeader
+
+
+        - id: swagger-validate-clinicalCode
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/swagger/api/order/validate/clinicalCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/order/validate/clinicalCode, /api/order/validate/clinicalCode
+            - PreserveHostHeader
+
+        - id: validate-clinicalCode
+          uri: http://order:8084
+          predicates:
+            - Path=/api/gateway/api/order/validate/clinicalCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/order/validate/clinicalCode, /api/order/validate/clinicalCode
+            - PreserveHostHeader
+
+        - id: swagger-highLowIndicator
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/numResult-high-low-indicator
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/numResult-high-low-indicator, /api/result-entry/numResult-high-low-indicator
+            - PreserveHostHeader
+
+        - id: validate-highLowIndicator
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/api/result-entry/numResult-high-low-indicator
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/result-entry/numResult-high-low-indicator, /api/result-entry/numResult-high-low-indicator
+            - PreserveHostHeader
+
+        - id: swagger-validate-UserMarkerCode
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/validateUserMarkerCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/validateUserMarkerCode, /api/result-entry/validateUserMarkerCode
+            - PreserveHostHeader
+
+        - id: validate-UserMarkerCode
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/api/result-entry/validateUserMarkerCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/result-entry/validateUserMarkerCode, /api/result-entry/validateUserMarkerCode
+            - PreserveHostHeader
+
+        - id: result-release-button
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/result-entry/release-button
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/result-entry/release-button, /api/result-entry/release-button
+            - PreserveHostHeader
+
+        - id: result-swagger-release-button
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/release-button
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/release-button, /api/result-entry/release-button
+            - PreserveHostHeader
+
+        - id: flr-release-button
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/level-one-review/flr-release-button
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/level-one-review/flr-release-button, /api/level-one-review/flr-release-button
+            - PreserveHostHeader
+
+        - id: flr-swagger-release-button
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/level-one-review/flr-release-button
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/level-one-review/flr-release-button, /api/level-one-review/flr-release-button
+            - PreserveHostHeader
+
+        - id: swagger-testCode-validation
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/swagger/api/registration/validateTestCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/registration/validateTestCode, /api/registration/validateTestCode
+            - PreserveHostHeader
+
+        - id: testCode-validation
+          uri: http://registration:8082
+          predicates:
+            - Path=/api/gateway/api/registration/validateTestCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/registration/validateTestCode, /api/registration/validateTestCode
+            - PreserveHostHeader
+
+        - id: unlock-specimen
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/api/result-entry/unlock-specimen
+            - Method=DELETE
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/api/result-entry/unlock-specimen, /api/result-entry/unlock-specimen
+            - PreserveHostHeader
+
+        - id: swagger-unlock-specimen
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/result-entry/unlock-specimen
+            - Method=DELETE
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/result-entry/unlock-specimen, /api/result-entry/unlock-specimen
+            - PreserveHostHeader
+
+        - id: result-save-template
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/templates/save-template
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/api/templates/save-template, /api/templates/save-template
+            - PreserveHostHeader
+
+        - id: result-save-template-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/templates/save-template
+            - Method=POST
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/templates/save-template, /api/templates/save-template
+            - PreserveHostHeader
+
+        - id: result-display-text-editor
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/templates/display-text-editor
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/api/templates/display-text-editor, /api/templates/display-text-editor
+            - PreserveHostHeader
+
+        - id: result-display-text-editor-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/templates/display-text-editor
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/templates/display-text-editor, /api/templates/display-text-editor
+            - PreserveHostHeader
+
+        - id: result-validate-templateCode
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/templates/validate-templateCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/api/templates/validate-templateCode, /api/templates/validate-templateCode
+            - PreserveHostHeader
+
+        - id: result-validate-templateCode-swagger
+          uri: http://result:8088
+          predicates:
+            - Path=/api/gateway/swagger/api/templates/validate-templateCode
+            - Method=GET
+          filters:
+            - AddRequestHeader=X-Gateway-Type, spring-cloud
+            - AddRequestHeader=Origin, http://gateway:8181
+            - RewritePath=/api/gateway/swagger/api/templates/validate-templateCode, /api/templates/validate-templateCode
+            - PreserveHostHeader
+
+# Service URLs for DEV environment
+gateway:
+  url: http://gateway:8181
+result:
+  url: http://result:8088
+acknowledge:
+  url: http://acknowledge:8087
+userProfile:
+  url: http://userprofile:8081
+facility:
+  url: http://facility:8085
+order:
+  url: http://order:8084
+patient:
+  url: http://patient:8083
+registration:
+  url: http://registration:8082
+testbase:
+  url: http://testbase:8086
+
+# JWT Configuration (same as application.yml)
+jwt:
+  public.key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq0GeN7YLGMb+Lt0k+gT0bKqx13qu+nu6u5+34IkNZ0y/rETlCXCUXu98A5ymO+n8DiCvUlipuAoeHWuKL7hfzfxKvYkOb/5uKUXixRiqlmIvorXS68MS8nS6+wv+dEr5qeDReJ72yu447As+1ksle+so678LXL/7xATdlo5j37efPLmXsgfB1cj29uu6slu1UypO3d5MOevU9kEe57hIYwyfT1ZvLfMwrUbWVhdc5UccZg90v8PeamENZgfTJwwJjokWBpuX/jWW2jIRJmdCsuUXYqrCKN+CePTHEov53KbsrkxcuWsEZXQdoNEWdPGiLspHlxDmq7iSaslxHi2zmwIDAQAB
+  secret.key: 3cfa76ef14937c1c0ea519f8fc057a80fcd04a7420f8e8bcd0a7567c272e007b
+  encryption-key: 12345678901234567890123456789012
+  expiration: 3600000
+
+ # SpringDoc OpenAPI Configuration
+  springdoc:
+   enable-native-support: true
+   api-docs:
+     enabled: true
+     version: openapi-3-1
+   swagger-ui:
+     enabled: true
+     path: /swagger-ui.html
+     config-url: /v3/api-docs/swagger-config
+     urls:
+      - url: /v3/api-docs
+        name: API Gateway Service
+      - url: /acknowledge/v3/api-docs
+        name: Acknowledge Service
+      - url: /testbase/v3/api-docs
+        name: Testbase Service
+      - url: /facility/v3/api-docs
+        name: Facility Service
+      - url: /order/v3/api-docs
+        name: Order Service
+      - url: /patient/v3/api-docs
+        name: Patient Service
+      - url: /registration/v3/api-docs
+        name: Registration Service
+      - url: /userprofile/v3/api-docs
+        name: Userprofile Service
+      - url: /result/v3/api-docs
+        name: Result Service

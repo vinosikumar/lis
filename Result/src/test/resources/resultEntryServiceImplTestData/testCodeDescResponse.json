@@ -1,0 +1,9 @@
+{
+  "inhibitReport": "Y",
+  "essential": "N",
+  "textBlock": "T",
+  "numericResult": "Y",
+  "noOfDecimals": 2,
+  "significantDigit": 3,
+  "testMethodCode": "MTHD123"
+}

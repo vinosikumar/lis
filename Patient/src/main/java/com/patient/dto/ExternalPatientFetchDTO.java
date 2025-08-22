@@ -1,0 +1,91 @@
+package com.patient.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.Date;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ExternalPatientFetchDTO {
+    private String refSourceCode;
+    private String sourcePerPrefix;
+    private String sourcePersonId;
+    private String nationalIdNo;
+    private String othAltIdType;
+    private String othAltIdNo;
+    private String contact1No;
+    private String contact2No;
+    private String contact3Mode;
+    private String contact3No;
+    private String contact4Mode;
+    private String contact4No;
+    private String contact5Mode;
+    private String contact5No;
+    private String emailId;
+    private String namePrefix;
+    private String firstName;
+    private String secondName;
+    private String thirdName;
+    private String familyName;
+    private String personName;
+    private String firstNameLocLang;
+    private String secondNameLocLang;
+    private String thirdNameLocLang;
+    private String familyNameLocLang;
+    private String nameSuffixLocLang;
+    private String personNameLocLang;
+    private String sex;
+    private Date dateOfBirth;
+    private String calculatedAgeYn;
+    private String marStatusCode;
+    private String aliasName;
+    private String raceCode;
+    private String ethnicGrpCode;
+    private String relgnCode;
+    private String citizenYn;
+    private String legalYn;
+    private String nationalityCode;
+    private String birthPlaceCode;
+    private String placeOfBirth;
+    private String perCatCode;
+    private String refSourceDesc;
+    private String perCatDesc;
+    private String raceDesc;
+    private String religionDesc;
+    private String nationalityDesc;
+    private String languageId;
+    private String languageDesc;
+    private String activeYn;
+    private String suspendYn;
+    private String ndStatus;
+    private String ndStatus1;
+    private String inactActRemarks;
+    private String statusRemarks;
+    private String ndRemarks;
+    private String MarStatusDesc;
+    private String ethnicGrpDesc;
+    private String altId1No;
+    private Date altId1ExpDate;
+    private String altId2No;
+    private Date altId2ExpDate;
+    private String altId3No;
+    private Date altId3ExpDate;
+    private String altId4No;
+    private Date altId4ExpDate;
+    private String addedById;
+    private String addedDate;
+    private String addedAtWsNo;
+    private String addedFacilityId;
+    private String addedFacilityIdDesc;
+    private String modifiedById;
+    private String modifiedDate;
+    private String modifiedAtWsNo;
+    private String modifiedFacilityId;
+    private String modifiedFacilityIdDesc;
+    private String perSerGrpCode;
+    private String personId;
+    private String age;
+}

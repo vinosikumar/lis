@@ -1,0 +1,74 @@
+package com.order.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.Date;
+
+@Data
+@Entity
+@AllArgsConstructor
+@NoArgsConstructor
+@Table(name = "RL_INTERVAL_TEST_SPECIMENS")
+public class RlIntervalTestSpecimens {
+
+  @Id
+  @Column(name = "SPECIMEN_NO")
+  private Long specimenNo;
+
+  @Column(name = "OPERATING_FACILITY_ID", length = 255)
+  private String operatingFacilityId;
+
+  @Column(name = "INTERVAL_TEST_SPECIMEN_NO")
+  private Long intervalTestSpecimenNo;
+
+  @Column(name = "GROUP_TEST_CODE", length = 255)
+  private String groupTestCode;
+
+  @Column(name = "TEST_CODE", length = 255)
+  private String testCode;
+
+  @Column(name = "SPECIMEN_COLLECT_DATE_TIME")
+  @Temporal(TemporalType.TIMESTAMP)
+  private Date specimenCollectDateTime;
+
+  @Column(name = "ORDER_TYPE_CODE", length = 255)
+  private String orderTypeCode;
+
+  @Column(name = "ORDER_ID", length = 255)
+  private String orderId;
+
+  @Column(name = "SEQ_NO")
+  private Integer seqNo;
+
+  @Column(name = "CANCELLED_YN", length = 1)
+  private String cancelledYn;
+
+  @Column(name = "SPECIMEN_COLLECT_YN", length = 1)
+  private String specimenCollectYn;
+
+  @Column(name = "SPECIMEN_COLLECTED_BY", length = 255)
+  private String specimenCollectedBy;
+
+  @Column(name = "SPECIMEN_DISPATCH_YN", length = 1)
+  private String specimenDispatchYn;
+
+  @Column(name = "SPECIMEN_DISPATCH_DATE_TIME")
+  @Temporal(TemporalType.TIMESTAMP)
+  private Date specimenDispatchDateTime;
+
+  @Column(name = "SPECIMEN_DISPATCHED_BY", length = 255)
+  private String specimenDispatchedBy;
+
+  @Column(name = "STATUS", length = 255)
+  private String status;
+
+  @Column(name = "SPECIMEN_DISPATCH_MODE", length = 255)
+  private String specimenDispatchMode;
+
+  @Column(name = "DATA_LIFE_CYCLE_FLAG", length = 255)
+  private String dataLifeCycleFlag;
+
+}

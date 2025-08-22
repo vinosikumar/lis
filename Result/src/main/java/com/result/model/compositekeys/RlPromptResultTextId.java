@@ -1,0 +1,35 @@
+package com.result.model.compositekeys;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+@Getter
+@Setter
+@Embeddable
+public class RlPromptResultTextId implements Serializable  {
+
+    private static final long serialVersionUID = 1L;
+
+    @Column(name = "TEST_CODE", length = 10, nullable = false)
+    private String testCode;
+
+    @Column(name = "RESULT_TEXT_CODE", length = 5, nullable = false)
+    private String resultTextCode;
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        RlPromptResultTextId that = (RlPromptResultTextId) o;
+        return Objects.equals(testCode, that.testCode) && Objects.equals(resultTextCode, that.resultTextCode);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(testCode, resultTextCode);
+    }
+}

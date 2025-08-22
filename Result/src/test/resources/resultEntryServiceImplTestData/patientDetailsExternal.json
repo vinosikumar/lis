@@ -1,0 +1,19 @@
+{
+  "patientId": "P001",
+  "patientName": "John Doe",
+  "patientGender": "M",
+  "bloodGroup": "A+",
+  "visitTFRNumber": 12345,
+  "rhesusCode": "RH+",
+  "episodeType": "External",
+  "roomNumber": "101",
+  "bedNumber": "A1",
+  "patientDOB": "20Y 3M 15D",
+  "sourceCode": "SRC",
+  "sourceType": "TYPE",
+  "sourceDescription": "Source Desc",
+  "specRegDate": "2024-07-09T00:00:00+05:30",
+  "episodeNumber": 1001,
+  "patientNationality": "Indian",
+  "enableDisablePatientChart": true
+}

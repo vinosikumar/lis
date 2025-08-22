@@ -1,0 +1,66 @@
+package com.result.model;
+
+import java.time.LocalDateTime;
+
+import com.result.model.compositekeys.RlCategoryCodeId;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.Data;
+
+@Table(name = "RL_CATEGORY_CODE")
+@Entity
+@Data
+public class RlCategoryCode {
+    @EmbeddedId
+    private RlCategoryCodeId id;
+    @Column(name = "LONG_DESC", length = 40)
+    private String longDesc;
+
+    @Column(name = "SHORT_DESC", length = 15)
+    private String shortDesc;
+
+    @Column(name = "NEXT_CATEGORY_NUMBER", precision = 10, scale = 0)
+    private Integer nextCategoryNumber;
+
+    @Column(name = "DEF_CATEGORY_NUMBER", precision = 10, scale = 0)
+    private Integer defCategoryNumber;
+
+    @Column(name = "PRINT_SPEC_LABEL_YN", length = 1)
+    private String printSpecLabelYn;
+
+    @Column(name = "ADDED_BY_ID", length = 30)
+    private String addedById;
+
+    @Column(name = "ADDED_DATE")
+    private LocalDateTime addedDate;
+
+    @Column(name = "MODIFIED_BY_ID", length = 30)
+    private String modifiedById;
+
+    @Column(name = "MODIFIED_DATE")
+    private LocalDateTime modifiedDate;
+
+    @Column(name = "ADDED_AT_WS_NO", length = 30)
+    private String addedAtWsNo;
+
+    @Column(name = "ADDED_FACILITY_ID", length = 2)
+    private String addedFacilityId;
+
+    @Column(name = "MODIFIED_AT_WS_NO", length = 30)
+    private String modifiedAtWsNo;
+
+    @Column(name = "MODIFIED_FACILITY_ID", length = 2)
+    private String modifiedFacilityId;
+
+    @Column(name = "STATUS", length = 1)
+    private String status;
+
+    @Column(name = "LINK_CATEGORY_YN", length = 1)
+    private String linkCategoryYn;
+
+    @Column(name = "RESET_NUM_INTERVAL", length = 3)
+    private String resetNumInterval;
+}

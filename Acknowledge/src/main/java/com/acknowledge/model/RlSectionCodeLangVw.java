@@ -1,0 +1,77 @@
+package com.acknowledge.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.util.Date;
+
+@Entity
+@Data
+@Table(name = "RL_SECTION_CODE_LANG_VW")
+public class RlSectionCodeLangVw {
+
+    @Id
+    @Column(name = "SECTION_CODE")
+    private String sectionCode;
+
+    @Column(name = "LANGUAGE_ID")
+    private String languageId;
+
+    @Column(name = "ORDBY")
+    private Integer orderBy;
+
+    @Column(name = "LONG_NAME")
+    private String longName;
+
+    @Column(name = "SHORT_NAME")
+    private String shortName;
+
+    @Column(name = "SPECIMEN_PREFIX")
+    private Integer specimenPrefix;
+
+    @Column(name = "ORDER_TYPE_CODE")
+    private String orderTypeCode;
+
+    @Column(name = "MODULE_ID")
+    private String moduleId;
+
+    @Column(name = "USE_SAMPLE_ANATOMY_IND")
+    private String useSampleAnatomyInd;
+
+    @Column(name = "DISCIPLINARY_IND")
+    private String disciplinaryInd;
+
+    @Column(name = "SECTION_IND")
+    private String sectionInd;
+
+    @Column(name = "ADDED_BY_ID")
+    private String addedById;
+
+    @Column(name = "ADDED_DATE")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date addedDate;
+
+    @Column(name = "ADDED_AT_WS_NO")
+    private String addedAtWsNo;
+
+    @Column(name = "ADDED_FACILITY_ID")
+    private String addedFacilityId;
+
+    @Column(name = "MODIFIED_BY_ID")
+    private String modifiedById;
+
+    @Column(name = "MODIFIED_DATE")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date modifiedDate;
+
+    @Column(name = "MODIFIED_AT_WS_NO")
+    private String modifiedAtWsNo;
+
+    @Column(name = "MODIFIED_FACILITY_ID")
+    private String modifiedFacilityId;
+
+    @Column(name = "STATUS")
+    private String status;
+
+}
+
